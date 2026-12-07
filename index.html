@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte uma exposição virtual e exporte sua ficha curatorial."><title>Curadoria Studio</title>
+<style>
+:root{color-scheme:light;--ink:#23221e;--paper:#f3f0e9;--line:#d5cfc2;--accent:#8c3224;--wall:#e1d8c7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}header,main,footer{max-width:1360px;margin:auto;padding-inline:clamp(18px,5vw,72px)}header{display:flex;justify-content:space-between;align-items:center;min-height:76px;border-bottom:1px solid var(--line)}header a,footer a{color:inherit;text-underline-offset:4px}.brand{font:bold 1.2rem Georgia,serif;letter-spacing:-.02em}.intro{padding-block:clamp(24px,5vw,68px) 30px}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(3.3rem,8vw,7rem);letter-spacing:-.075em}h1 em{color:var(--accent)}.intro p{max-width:55ch;margin-bottom:0;color:#555147}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:26px;align-items:start}.panel{border:1px solid var(--line);background:#faf8f2;padding:clamp(14px,2.5vw,28px)}h2{font-size:2rem;margin-bottom:18px}label{display:grid;gap:6px;font-size:.9rem;font-weight:650}input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:3px;background:#fffdf8;padding:8px 11px}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.48;cursor:default}.fields{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:18px}.wall{position:relative;min-height:330px;background:linear-gradient(0deg,#0003,transparent 33%),var(--wall);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,24px);align-items:center;padding:clamp(12px,3vw,40px);box-shadow:inset 0 -24px #0002}.wall p{grid-column:1/-1;text-align:center;margin:0;background:#fffdf2;padding:12px}.wall figure{margin:0;min-width:0;text-align:center}.painting{aspect-ratio:4/5;border:5px solid #e7dbc3;outline:2px solid #322b25;box-shadow:4px 7px 13px #0005;background:var(--art);width:100%}.wall figcaption{background:#fffdf4;color:#26221f;font-size:.78rem;margin-top:10px;padding:4px;overflow-wrap:anywhere}.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}.primary{background:var(--ink);color:white;border-color:var(--ink)}.primary:hover:not(:disabled){background:var(--accent);color:white}.catalog,.sequence{list-style:none;padding:0;margin:0;display:grid;gap:12px}.catalog li,.sequence li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}.catalog .painting{width:42px;flex:none;border-width:2px}.catalog small{display:block;color:#555147}.catalog button,.sequence .actions{margin-left:auto;white-space:nowrap}.sequence{margin-top:16px}.sequence .actions{display:flex;gap:4px}.sequence button{padding:4px 8px}footer{padding-block:22px;color:#555147;font-size:.88rem}@media(max-width:810px){.layout{grid-template-columns:1fr}}@media(max-width:420px){.fields{grid-template-columns:1fr}.wall{min-height:240px}.wall figcaption{font-size:.68rem}}
+</style></head><body>
+<header><span class="brand">Curadoria Studio</span><a href="https://github.com/ninamartinsss/curadoria-studio">Código no GitHub</a></header>
+<main><section class="intro"><h1>Monte sua <em>exposição.</em></h1><p>Selecione até seis obras, experimente outra cor de parede e defina a sequência da visita.</p></section>
+<div class="layout"><section class="panel"><h2>Sala de exposição</h2><div class="fields"><label>Nome da exposição<input id="title" maxlength="80" placeholder="Ex. Entre marés"></label><label>Cor da parede<select id="tone"><option value="sand">Areia</option><option value="clay">Terracota</option><option value="blue">Azul profundo</option><option value="white">Branco</option></select></label></div><div class="wall" id="wall" aria-label="Prévia da exposição"></div><ol class="sequence" id="sequence" aria-label="Ordem das obras"></ol><div class="toolbar"><span id="status" role="status"></span><button class="primary" id="export">Exportar ficha</button></div></section>
+<aside class="panel"><h2>Acervo de demonstração</h2><ul class="catalog" id="catalog"></ul></aside></div></main>
+<footer>As obras são composições digitais de demonstração. Sua seleção fica salva neste navegador.</footer>
+<script>
+const works = [
+  {name:"Maré de cobre", technique:"Abstração geométrica", art:"radial-gradient(circle at 52% 35%,#edb788 0 19%,transparent 20%),linear-gradient(154deg,#5f2728 54%,#d08162 55% 64%,#87382c 65%)"},
+  {name:"Jardim mineral", technique:"Estudo botânico", art:"repeating-radial-gradient(ellipse at 18% 90%,#b2b98a 0 5%,#384c31 6% 10%,#708151 11% 14%)"},
+  {name:"Órbita azul", technique:"Abstração geométrica", art:"radial-gradient(circle at 66% 30%,#e6c89d 0 14%,transparent 15%),radial-gradient(ellipse at bottom left,#214b86 0 52%,#47778e 53% 63%,#192a55 64%)"},
+  {name:"Fenda solar", technique:"Estudo de luz", art:"linear-gradient(115deg,#59222b 0 43%,#f9bf58 44% 51%,#db6630 52% 62%,#331d30 63%)"},
+  {name:"Chuva de grafite", technique:"Estudo monocromático", art:"repeating-linear-gradient(35deg,#242428 0 6%,#575959 7% 9%,#aaa49a 10% 13%,#d0c9bc 14% 17%)"},
+  {name:"Horizonte lilás", technique:"Paisagem abstrata", art:"radial-gradient(circle at 28% 35%,#f5cfac 0 15%,transparent 16%),linear-gradient(170deg,#725285 60%,#a87598 61% 74%,#512f64 75%)"}
+];
+const tones = {sand:"#e1d8c7",clay:"#9f5144",blue:"#233d53",white:"#f1f1ed"};
+const key = "curadoria-studio-v1";
+const byId = id => document.getElementById(id);
+const create = (tag,text) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+const selection = Array.isArray(saved.selection)
+  ? [...new Set(saved.selection.filter(id => Number.isInteger(id) && works[id]))] : [0,2,4];
+const title = byId("title");
+const tone = byId("tone");
+title.value = typeof saved.title === "string" ? saved.title.slice(0,80) : "";
+tone.value = Object.hasOwn(tones,saved.tone) ? saved.tone : "sand";
+function save() {
+  try { localStorage.setItem(key,JSON.stringify({selection,title:title.value,tone:tone.value})); } catch {}
+}
+function artwork(work) {
+  const node = create("div");
+  node.className = "painting";
+  node.style.setProperty("--art",work.art);
+  node.setAttribute("aria-hidden","true");
+  return node;
+}
+function control(text,label,action,disabled=false) {
+  const button = create("button",text);
+  button.type = "button";
+  button.setAttribute("aria-label",label);
+  button.disabled = disabled;
+  button.addEventListener("click",action);
+  return button;
+}
+function update(focusId) {
+  save();
+  const wall = byId("wall");
+  const sequence = byId("sequence");
+  const catalog = byId("catalog");
+  wall.replaceChildren();
+  sequence.replaceChildren();
+  catalog.replaceChildren();
+  wall.style.setProperty("--wall",tones[tone.value]);
+  if (!selection.length) wall.append(create("p","Escolha uma obra do acervo para começar."));
+  selection.forEach((id,index) => {
+    const work = works[id];
+    const figure = create("figure");
+    figure.append(artwork(work),create("figcaption",work.name));
+    wall.append(figure);
+    const row = create("li");
+    const actions = create("span");
+    actions.className = "actions";
+    for (const direction of [-1,1]) {
+      const destination = index + direction;
+      const button = control(direction < 0 ? "↑" : "↓",direction < 0 ? "Antecipar " + work.name : "Adiar " + work.name,() => {
+        [selection[index],selection[destination]] = [selection[destination],selection[index]];
+        const nextDirection = destination + direction < 0 || destination + direction >= selection.length ? -direction : direction;
+        update("move-" + id + "-" + nextDirection);
+      },destination < 0 || destination >= selection.length);
+      button.id = "move-" + id + "-" + direction;
+      actions.append(button);
+    }
+    row.append(create("span",(index + 1) + ". " + work.name),actions);
+    sequence.append(row);
+  });
+  works.forEach((work,id) => {
+    const row = create("li");
+    const info = create("div",work.name);
+    info.append(create("small",work.technique));
+    const selected = selection.includes(id);
+    const verb = selected ? "Remover" : "Incluir";
+    const button = control(verb,verb + " " + work.name,() => {
+      if (selected) selection.splice(selection.indexOf(id),1);
+      else selection.push(id);
+      update("work-" + id);
+    });
+    button.id = "work-" + id;
+    row.append(artwork(work),info,button);
+    catalog.append(row);
+  });
+  byId("status").textContent = selection.length + " de " + works.length + " obras na sala";
+  byId("export").disabled = !selection.length;
+  if (focusId) byId(focusId)?.focus();
+}
+title.addEventListener("input",save);
+tone.addEventListener("change",() => update());
+byId("export").addEventListener("click",() => {
+  const name = title.value.trim() || "Exposição sem título";
+  const items = selection.map((id,index) => (index + 1) + ". " + works[id].name + " · " + works[id].technique);
+  const ficha = [name,"Cor da parede — " + tone.selectedOptions[0].textContent,"",...items,"","Curadoria Studio · Acervo de demonstração"].join("\n");
+  const url = URL.createObjectURL(new Blob([ficha],{type:"text/plain;charset=utf-8"}));
+  const link = create("a");
+  link.href = url;
+  link.download = "ficha-curatorial.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+update();
+</script></body></html>
